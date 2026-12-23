@@ -78,9 +78,9 @@ const PADS = [[-1.25, 0.5, 0.95, 0.4], [1.2, -0.35, 1.05, 2.2], [0.35, 1.45, 0.7
 
 /** The three flowers. Each stands in its own pad, because the plant pushes its bud up through the leaf. */
 const FLOWERS = [
-  { x: 0.5, z: 0, pad: 0.95, padTurn: 3.4, scale: 1.2, bloom: [0.7, 4.3], turn: 0.12, lean: [0, -0.03] as [number, number] },
-  { x: 3.5, z: -5.6, pad: 1.1, padTurn: 1.1, scale: 1.1, bloom: [1.6, 5], turn: -0.75, lean: [0.03, 0.06] as [number, number] },
-  { x: -1.9, z: -2.6, pad: 0.9, padTurn: 5, scale: 0.88, bloom: [1.2, 4.8], turn: 0.9, lean: [0, 0.08] as [number, number] },
+  { x: 0.4, z: 0, pad: 0.95, padTurn: 3.4, scale: 0.8, bloom: [0.7, 4.3], turn: 0.12, lean: [0, -0.03] as [number, number] },
+  { x: 3.5, z: -5.6, pad: 1.1, padTurn: 1.1, scale: 0.76, bloom: [1.6, 5], turn: -0.75, lean: [0.03, 0.06] as [number, number] },
+  { x: -1.9, z: -2.6, pad: 0.9, padTurn: 5, scale: 0.6, bloom: [1.2, 4.8], turn: 0.9, lean: [0, 0.08] as [number, number] },
 ];
 const STALK = 0.15;
 
@@ -112,7 +112,7 @@ export function Pond({ q }: { q: Quality }) {
   const pads = useRef<THREE.InstancedMesh>(null!);
   const { camera, size } = useThree();
   const heroX = size.width > size.height ? FLOWERS[0].x : 0; // centred on phones, right of the title on wide screens
-  const spines = q.tier === "low" ? [1200, 260, 300] : [2400, 560, 700];
+  const spines = q.tier === "low" ? [1500, 300, 360] : [3200, 700, 900];
   const kit = useFlowerKit(spines[0]);
   const bloomed = useRef(0); // seconds since the loader cleared; each bud opens in its own window
   const hosts = useRef<(THREE.Group | null)[]>([]);
