@@ -12,38 +12,47 @@ import { MakhanaFlower, useFlowerKit } from "./Flower";
 import { OUT } from "./glsl";
 import { BED, colBot, colTop } from "./world";
 
-/* ---------------- Lily pads ---------------- */
+/* ---------------- Makhana pads ---------------- */
 
-function padTexture() {
-  const c = document.createElement("canvas"); c.width = c.height = 512;
-  const x = c.getContext("2d")!;
-  const g = x.createRadialGradient(256, 256, 10, 256, 256, 256);
-  g.addColorStop(0, "#A9BE6C"); g.addColorStop(0.18, "#5C8F52"); g.addColorStop(0.8, "#2F6B47"); g.addColorStop(0.95, "#3C6F45"); g.addColorStop(1, "#8A4A45");
-  x.fillStyle = g; x.fillRect(0, 0, 512, 512);
-  const r = rng(9);
-  x.lineCap = "round";
-  for (let i = 0; i < 21; i++) {
-    const a = (i / 21) * Math.PI * 2 + 0.15;
-    x.strokeStyle = "rgba(190,212,140,.55)"; x.lineWidth = 3.4;
-    x.beginPath(); x.moveTo(256, 256); x.lineTo(256 + Math.cos(a) * 170, 256 + Math.sin(a) * 170); x.stroke();
-    x.lineWidth = 1.8;
-    for (const s of [-1, 1]) { x.beginPath(); x.moveTo(256 + Math.cos(a) * 165, 256 + Math.sin(a) * 165); x.lineTo(256 + Math.cos(a + s * 0.08) * 245, 256 + Math.sin(a + s * 0.08) * 245); x.stroke(); }
+/** Colour and height of a quilted leaf: veins fork outwards from the centre, and the skin puffs up between them. */
+function padTextures(size: number) {
+  const mk = () => { const c = document.createElement("canvas"); c.width = c.height = size; return c; };
+  const cc = mk(), hc = mk(), cx = cc.getContext("2d")!, hx = hc.getContext("2d")!;
+  const ci = cx.createImageData(size, size), hi = hx.createImageData(size, size);
+  const hash = (n: number) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+  for (let y = 0, k = 0; y < size; y++) for (let x = 0; x < size; x++, k += 4) {
+    const px = (x / size - 0.5) / 0.49, py = (y / size - 0.5) / 0.49, r = Math.hypot(px, py);
+    const a = (Math.atan2(py, px) / (Math.PI * 2) + 1) % 1, wob = 0.012 * Math.sin(r * 17 + a * 31.4159) * r;
+    // each vein forks in two at r = .24 and again at r = .56
+    const across = (n: number) => Math.abs(Math.sin(Math.PI * n * (a + wob)));
+    const lvl = r < 0.24 ? 9 : r < 0.56 ? 18 : 36, cell = Math.floor((((a + wob) % 1) + 1) % 1 * lvl);
+    const da = across(lvl), arc = (r * 6.283) / lvl; // arc: cell width, so puffs stay roughly square
+    const step = r < 0.24 ? 0.11 : r < 0.56 ? 0.135 : 0.13, dr = Math.abs(Math.sin(Math.PI * (r / step + hash(cell + lvl) * 0.9)));
+    const puff = Math.pow(da, 0.75) * Math.pow(dr, 0.7);
+    const main = ss(across(9) * r, 0.05, 0.012) * ss(r, 1.02, 0.75), fork = ss(da * arc, 0.028, 0.008), rung = ss(dr * step, 0.024, 0.006);
+    const vein = clamp(Math.max(main, fork * 0.75, rung * 0.5));
+    const blot = 0.5 + 0.5 * Math.sin(px * 5 + 1.3) * Math.sin(py * 4.3 + px * 2), yel = clamp(ss(r, 0.55, 1) * (0.25 + 0.75 * blot) + 0.35 * ss(r, 0.14, 0));
+    const lum = 0.72 + 0.34 * puff, red = ss(r, 0.955, 1) * 0.45;
+    const mix = (g: number, yl: number, v: number, e: number) => lerp(lerp(lerp(g, yl, yel * 0.75) * lum, v, vein * 0.62), e, red);
+    ci.data[k] = mix(95, 176, 196, 120); ci.data[k + 1] = mix(168, 192, 214, 84); ci.data[k + 2] = mix(46, 58, 118, 40); ci.data[k + 3] = 255;
+    hi.data[k] = hi.data[k + 1] = hi.data[k + 2] = 255 * clamp(puff * 0.9 * ss(r, 1, 0.9)); hi.data[k + 3] = 255;
   }
-  for (let i = 0; i < 420; i++) { x.fillStyle = r() > 0.5 ? "rgba(20,60,40,.13)" : "rgba(200,220,150,.1)"; x.beginPath(); x.ellipse(r() * 512, r() * 512, 3 + r() * 16, 2 + r() * 9, r() * 3, 0, 7); x.fill(); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  return t;
+  cx.putImageData(ci, 0, 0); hx.putImageData(hi, 0, 0);
+  const map = new THREE.CanvasTexture(cc), bump = new THREE.CanvasTexture(hc);
+  map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = bump.anisotropy = 8;
+  return { map, bump };
 }
 /** With `hole`, the pad is torn open around a stalk of that radius: a ragged edge with raised lips. */
 function padGeometry(hole = 0) {
-  const A = hole ? 88 : 56, R = hole ? 16 : 9, gap = 0.2;
+  const A = hole ? 88 : 60, R = hole ? 16 : 9;
   const tear = (a: number) => hole * (1.12 + 0.16 * Math.sin(a * 5 + 1) + 0.12 * Math.sin(a * 13) + 0.1 * Math.sin(a * 23 + 2));
   const pos: number[] = [], uv: number[] = [], idx: number[] = [];
   for (let j = 0; j <= R; j++) for (let i = 0; i <= A; i++) {
-    const a = gap / 2 + (i / A) * (Math.PI * 2 - gap), r = lerp(hole && tear(a), 1, (j / R) ** (hole ? 1.6 : 1));
+    const a = (i / A) * Math.PI * 2, r = lerp(hole && tear(a), 1, (j / R) ** (hole ? 1.6 : 1));
     const lip = hole && 0.075 * Math.exp(-(r - tear(a)) * 16) * (0.65 + 0.5 * Math.sin(a * 9 + 1));
-    const wav = 1 + 0.025 * Math.sin(a * 5) + 0.015 * Math.sin(a * 11);
+    const wav = 1 + 0.014 * Math.sin(a * 5) + 0.008 * Math.sin(a * 11);
     const x = Math.cos(a) * r * wav, z = Math.sin(a) * r * wav;
-    pos.push(x, 0.015 + 0.05 * Math.pow(r, 7) + 0.012 * Math.sin(a * 7) * r * r - 0.02 * (1 - r) * (1 - r) + lip, z);
+    pos.push(x, 0.015 + 0.05 * Math.pow(r, 7) + 0.012 * Math.sin(a * 7) * r * r - 0.004 * (1 - r) * (1 - r) + lip, z);
     uv.push(0.5 + Math.cos(a) * r * 0.49, 0.5 + Math.sin(a) * r * 0.49);
     if (i < A && j < R) { const p = j * (A + 1) + i, q = p + A + 1; idx.push(p, p + 1, q, p + 1, q + 1, q); }
   }
@@ -51,7 +60,18 @@ function padGeometry(hole = 0) {
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(idx); g.computeVertexNormals();
-  return g;
+  const N = g.attributes.normal as THREE.BufferAttribute, p = new THREE.Vector3(), n2 = new THREE.Vector3();
+  for (let j = 0; j <= R; j++) { // the circle closes on itself, so share normals across the join
+    const m = j * (A + 1), l = m + A; p.fromBufferAttribute(N, m).add(n2.fromBufferAttribute(N, l)).normalize();
+    N.setXYZ(m, p.x, p.y, p.z); N.setXYZ(l, p.x, p.y, p.z);
+  }
+  const tint = (x: THREE.BufferGeometry, c: number[]) => { x.setAttribute("color", new THREE.Float32BufferAttribute(Array.from({ length: x.attributes.position.count }, () => c).flat(), 3)); return x; };
+  const r = rng(29), parts = [tint(g, [1, 1, 1])];
+  for (let i = 0; i < 34; i++) { // a few small dark thorns, sitting on the veins
+    const a = (Math.floor(r() * 18) / 18) * Math.PI * 2, d = lerp(Math.max(0.3, hole * 1.9), 0.9, r()), t = new THREE.ConeGeometry(0.0075, 0.04 + r() * 0.025, 4, 1, true);
+    t.rotateX((r() - 0.5) * 0.6); t.translate(Math.cos(a) * d, 0.035, Math.sin(a) * d); parts.push(tint(t, [0.16, 0.07, 0.04]));
+  }
+  return mergeGeometries(parts)!;
 }
 /** x, z, radius, turn. Kept clear of the camera's path down the middle. */
 const PADS = [[-1.25, 0.5, 0.95, 0.4], [1.2, -0.35, 1.05, 2.2], [0.35, 1.45, 0.72, 4.1], [-0.5, -1.7, 0.85, 1.2], [2.55, 1.1, 0.8, 5.2], [-2.9, -1.2, 1.1, 3.3], [3.3, -2.3, 1.2, 0.9], [-4.6, 0.8, 0.9, 5.5], [1.5, -4.6, 1.15, 2.7], [-2.1, -5, 1.3, 1.6], [5.3, 0.1, 1.05, 3.9], [-6.2, -3.6, 1.35, 0.2], [6.3, -5.2, 1.4, 4.6], [-3.4, 2.7, 0.62, 2.4], [3.9, 3.2, 0.7, 1.1], [0.4, -8.5, 1.5, 0.6], [-6, -9, 1.6, 3.1], [5, -10, 1.6, 5.8]] as const;
@@ -96,7 +116,11 @@ export function Pond({ q }: { q: Quality }) {
   const hosts = useRef<(THREE.Group | null)[]>([]);
   const padG = useMemo(() => padGeometry(), []);
   const tornG = useMemo(() => FLOWERS.map((f) => padGeometry((STALK * f.scale) / f.pad)), []);
-  const padM = useMemo(() => new THREE.MeshStandardMaterial({ map: padTexture(), side: THREE.DoubleSide, roughness: 0.5 }), []);
+  const padM = useMemo(() => {
+    const { map, bump } = padTextures(q.tier === "low" ? 512 : 896);
+    return new THREE.MeshStandardMaterial({ map, bumpMap: bump, bumpScale: 3.6, vertexColors: true, side: THREE.DoubleSide, roughness: 0.4 });
+  }, [q]);
+  useEffect(() => () => { padM.map?.dispose(); padM.bumpMap?.dispose(); padM.dispose(); }, [padM]);
   const stems = useMemo(() => {
     const r = rng(8);
     const gs = PADS.slice(0, 12).map(([x, z], i) => {
