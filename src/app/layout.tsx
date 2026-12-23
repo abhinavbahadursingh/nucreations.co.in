@@ -22,7 +22,6 @@ const org = {
   ...(brand.email && { email: brand.email }),
   ...(brand.whatsapp && { contactPoint: { "@type": "ContactPoint", contactType: "customer service", telephone: `+${brand.whatsapp.replace(/\D/g, "")}` } }),
   ...(brand.instagram && { sameAs: [`https://www.instagram.com/${brand.instagram}/`] }),
-  ...(brand.city && { address: { "@type": "PostalAddress", addressLocality: brand.city, addressCountry: "IN" } }),
 };
 
 /** Decides before first paint: 3D journey, or the still version (no WebGL2, software rendering, or reduced motion). */

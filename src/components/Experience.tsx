@@ -8,7 +8,6 @@ import Lenis from "lenis";
 import { brand } from "@/config/site";
 import { clamp, ss } from "@/lib/math";
 import { pickQuality, S, type Quality } from "@/lib/store";
-import { sound } from "@/lib/sound";
 
 const Scene = dynamic(() => import("@/scene/Scene"), { ssr: false });
 
@@ -36,7 +35,6 @@ function measure() {
 
 export function Experience() {
   const [q, setQ] = useState<Quality | null>(null);
-  const [snd, setSnd] = useState(false);
   const loader = useRef<HTMLDivElement>(null);
   const prog = useRef({ v: 0 });
   const clean = useRef<(() => void) | null>(null);
@@ -101,7 +99,6 @@ export function Experience() {
 
     // words tied to the exact moment of the pop
     const beats = [...document.querySelectorAll<HTMLElement>("[data-t]")].map((el) => ({ el, k: el.dataset.t!.split(",").map(Number), pop: "pop" in el.dataset, on: -1 }));
-    let last = S.t;
     const tick = () => {
       const t = S.t;
       for (const b of beats) {
@@ -116,9 +113,6 @@ export function Experience() {
       const h = root(), tone = t < 0.68 ? "pond" : t < 2.43 ? "light" : t < 4.85 ? "husk" : "pond";
       if (h.dataset.tone !== tone) h.dataset.tone = tone;
       if (t < 0.55) h.dataset.atTop = ""; else delete h.dataset.atTop;
-      if ((last < 2.41 && t >= 2.41) || (last > 2.41 && t <= 2.41)) { if (Math.abs(t - last) < 0.3) sound.pop(); }
-      sound.level(t);
-      last = t;
     };
     gsap.ticker.add(tick);
 
@@ -156,7 +150,7 @@ export function Experience() {
     const fd = (e: PointerEvent) => { const [x, y] = nd(e); S.flick = { x, y, dx: 0, dy: 0, tap: true }; fx = x; fy = y; ft = e.timeStamp; };
     flick.addEventListener("pointermove", fm); flick.addEventListener("pointerdown", fd);
 
-    const vis = () => { sound.hide(document.hidden); if (document.hidden) lenis.stop(); else lenis.start(); };
+    const vis = () => { if (document.hidden) lenis.stop(); else lenis.start(); };
     document.addEventListener("visibilitychange", vis);
     ScrollTrigger.refresh();
 
@@ -175,9 +169,6 @@ export function Experience() {
       </div>
       <header className="top">
         <a className="mark" href="#top" aria-label={`${brand.name}, back to top`}>{brand.name}</a>
-        <button type="button" className="snd" aria-pressed={snd} onClick={() => setSnd(sound.toggle())}>
-          <span className="bars" aria-hidden="true"><i /><i /><i /><i /></span>{snd ? "Sound on" : "Sound off"}
-        </button>
       </header>
       <div ref={loader} className="loader" role="progressbar" aria-label="Loading" aria-valuemin={0} aria-valuemax={100} style={{ "--p": 0 } as React.CSSProperties}>
         <div className="relative -mt-[8svh] grid place-items-center">

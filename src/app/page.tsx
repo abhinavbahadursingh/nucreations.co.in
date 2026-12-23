@@ -1,5 +1,5 @@
 import { brand, copy, flavours, hasContact } from "@/config/site";
-import { City, Ph, Still, WhatsApp } from "@/components/bits";
+import { Still, WhatsApp } from "@/components/bits";
 import { Experience } from "@/components/Experience";
 import { FlavourPicker } from "@/components/FlavourPicker";
 
@@ -20,7 +20,6 @@ export default function Page() {
             <h1 className="h h-xl hero-in mt-[1svh] md:mt-[3svh]"><span className="block">{n1}</span> <span className="block">{n2.join(" ")}</span></h1>
             <div className="mt-[4.5svh] max-w-[31rem] md:mt-[4.5svh]">
               <p className="h hero-in text-[clamp(1.75rem,2.9vw,2.75rem)]">{hero.headline}</p>
-              <p className="lead hero-in mt-3">{hero.intro}</p>
             </div>
             <div className="hero-in mt-auto flex w-full flex-wrap items-center justify-between gap-4 md:mt-7"><WhatsApp /></div>
             <p className="hint only-3d hero-in light-ink pointer-events-none absolute bottom-7 right-[clamp(1.35rem,5.5vw,6rem)] max-md:hidden">{hero.hint}</p>
@@ -83,10 +82,7 @@ export default function Page() {
           <Still name="about" />
           <div className="stage pin low md:justify-center">
             <h2 className="h h-l copy md:max-w-[40rem]" data-reveal>{about.title}</h2>
-            <div className="copy mt-5 space-y-3 md:mt-7 md:max-w-[34rem] md:space-y-4">
-              {about.body.map((b) => { const [x, y] = b.split("{city}"); return <p key={b} className="lead" data-rise>{x}{y !== undefined && <><City />{y}</>}</p>; })}
-              <p className="lead !font-bold" data-rise>{about.sign}</p>
-            </div>
+            <p className="lead mt-6 !font-bold md:mt-8" data-rise>{about.sign}</p>
           </div>
         </section>
 
@@ -111,8 +107,6 @@ export default function Page() {
       </main>
       <footer className="relative z-[2] flex flex-wrap items-center justify-between gap-x-10 gap-y-3 bg-pond px-[clamp(1.35rem,5.5vw,6rem)] py-8 text-cream">
         <p className="font-display text-3xl leading-none">{brand.name}</p>
-        <p><City /></p>
-        <p>FSSAI Lic. No. {brand.fssai ?? <Ph>pending</Ph>}</p>
         <p>© {new Date().getFullYear()} {brand.name}</p>
       </footer>
     </>

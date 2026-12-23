@@ -1,7 +1,4 @@
-import { brand, copy, waLink } from "@/config/site";
-
-/** Marked stand-in for a brand detail that has not been supplied. */
-export const Ph = ({ children }: { children: string }) => <span className="ph">[{children}]</span>;
+import { copy, waLink } from "@/config/site";
 
 const Icon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -15,8 +12,6 @@ export function WhatsApp({ big, label = copy.cta, message }: { big?: boolean; la
   if (!href) return null;
   return <a className={`btn ${big ? "btn-xl" : ""}`} data-magnet href={href} target="_blank" rel="noopener noreferrer"><Icon />{label}</a>;
 }
-
-export const City = () => (brand.city ? <>{brand.city}</> : <Ph>your city</Ph>);
 
 export function Still({ name }: { name: string }) {
   return (

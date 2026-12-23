@@ -18,7 +18,6 @@ await p.mouse.move(1000, 450); await p.mouse.down(); await p.mouse.move(1200, 45
 await p.focus("#turn"); await p.keyboard.press("ArrowRight"); const v = await p.evaluate(() => __nu.yawV);
 console.log("drag    ", (y1 - y0).toFixed(2), "rad; arrow key spin", v.toFixed(2));
 await to("hero"); console.log("rewind   t =", await p.evaluate(() => __nu.t.toFixed(3)));
-await p.click(".snd"); console.log("sound   ", await p.getAttribute(".snd", "aria-pressed"));
 await p.close();
 const m = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }); watch(m);
 await m.goto(url); await m.waitForSelector("html.is-live"); console.log("phone   ", await fps(m)); await m.close();

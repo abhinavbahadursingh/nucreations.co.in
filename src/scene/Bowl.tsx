@@ -6,7 +6,6 @@ import type RapierNS from "@dimforge/rapier3d-compat";
 import { S } from "@/lib/store";
 import type { Quality } from "@/lib/store";
 import { rng } from "@/lib/math";
-import { sound } from "@/lib/sound";
 import { G, M, makhanaGeometry } from "./assets";
 import { Blob } from "./Blob";
 import { BOWL_IN, BOWL_OUT, bowlCollider, lathe } from "./vessels";
@@ -22,7 +21,7 @@ export function Bowl({ q }: { q: Quality }) {
   const { camera } = useThree();
   const per = Math.ceil(q.bowl / 5), n = per * 5;
   const out = useMemo(() => lathe(BOWL_OUT, 96), []), inn = useMemo(() => lathe(BOWL_IN, 96), []);
-  const glaze = useMemo(() => new THREE.MeshStandardMaterial({ color: "#175244", roughness: 0.24, side: THREE.DoubleSide }), []);
+  const glaze = useMemo(() => new THREE.MeshStandardMaterial({ color: "#1F4568", roughness: 0.24, side: THREE.DoubleSide }), []);
   const inner = useMemo(() => new THREE.MeshStandardMaterial({ color: "#E58BA8", roughness: 0.5, side: THREE.DoubleSide }), []);
   const base = q.tier === "low" ? 0.335 : 0.262;
   const bits = useMemo(() => { const r = rng(55); return Array.from({ length: n }, (_, i) => ({ s: base * (0.85 + r() * 0.32), x: (r() - 0.5) * 1.5, z: (r() - 0.5) * 1.5, at: (i / n) * 2.6, q: [r() - 0.5, r() - 0.5, r() - 0.5, r()] })); }, [n, base]);
@@ -60,7 +59,6 @@ export function Bowl({ q }: { q: Quality }) {
     if (!f || !w) return;
     ray.setFromCamera(v2.set(f.x, f.y), camera);
     const right = tmp.set(1, 0, 0).applyQuaternion(camera.quaternion).clone();
-    let hit = false;
     for (const b of w.bodies) {
       if (!b.isEnabled()) continue;
       const t = b.translation(); p.set(t.x, t.y + BOWL_Y, t.z);
@@ -72,9 +70,7 @@ export function Bowl({ q }: { q: Quality }) {
       const up = f.tap ? 3.6 : 0.7 + sp * 0.55;
       b.applyImpulse({ x: right.x * jx * mass * k, y: up * mass * k, z: (f.tap ? (Math.random() - 0.5) * 1.4 : -f.dy * 6) * mass * k }, true);
       b.applyTorqueImpulse({ x: (Math.random() - 0.5) * mass * 0.12, y: 0, z: -jx * mass * 0.05 }, true);
-      hit = true;
     }
-    if (hit && f.tap) sound.tick();
   };
 
   useFrame((_, raw) => {

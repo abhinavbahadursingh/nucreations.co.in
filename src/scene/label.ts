@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { brand, copy, flavours } from "@/config/site";
 import { rng } from "@/lib/math";
 
-export const defaultLook = { pouch: "#E4608F", accent: "#123D33", light: "#FFF6E4" };
+export const defaultLook = { pouch: "#E4608F", accent: "#193751", light: "#FFF6E4" };
 const CREAM = "#FBEFD8";
 const W = 1024, H = 1490;
 

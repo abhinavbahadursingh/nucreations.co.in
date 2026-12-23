@@ -1,8 +1,7 @@
 /**
  * EVERYTHING YOU EDIT LIVES HERE: brand details, flavours and all page copy.
  *
- * A value of `null` means "not supplied yet". The page then shows a clearly
- * marked [placeholder] in its place, and `npm run build` lists what is missing.
+ * A value of `null` means "not used": that item simply stays off the page.
  */
 
 export type IngredientShape = "leaf" | "chilli" | "crystal" | "peppercorn" | "cube" | "drop";
@@ -36,9 +35,6 @@ export const brand = {
   email: text(null),
   /** Handle without the @ */
   instagram: text(null),
-  city: text(null),
-  /** 14-digit licence number, once issued. */
-  fssai: text(null),
 };
 
 /**
@@ -58,12 +54,11 @@ export const copy = {
   meta: {
     title: "Nu Creations | Makhana, from pond to pop",
     description:
-      "Nu Creations is a new Indian snack brand, starting with crunchy popped makhana (fox nuts). See how a pond seed becomes a snack.",
+      "Crunchy popped makhana (fox nuts) from Nu Creations. See how a pond seed becomes a snack.",
   },
   cta: "Chat on WhatsApp",
   hero: {
     headline: "Makhana, from pond to pop.",
-    intro: "We're a new Indian snack brand, and we're starting with one good thing: crunchy popped lotus seeds.",
     hint: "Scroll to dive in",
   },
   dive: {
@@ -93,17 +88,13 @@ export const copy = {
     points: [
       { title: "It's a seed that popped.", body: "Not a grain and not a chip. Just a seed, some heat and good timing." },
       { title: "Light, then crunchy.", body: "It weighs almost nothing in your palm. Then you bite." },
-      { title: "An old Indian favourite.", body: "Homes across India were snacking on it long before we came along." },
+      { title: "An old Indian favourite.", body: "Homes across India have been snacking on it for generations." },
       { title: "Good with chai.", body: "Also good on trains, in tiffins and halfway through a film." },
     ],
   },
   about: {
-    title: "We're just getting started.",
-    /** {city} is replaced with the city above. */
-    body: [
-      "Nu Creations is a new brand from {city}. We don't have a long history or a full shelf to show you. We have makhana, and we want to get it right.",
-    ],
-    sign: "The Nu Creations team",
+    title: "We have makhana. We want to get it right.",
+    sign: "Team NuCreations",
   },
   contact: {
     title: "Say hello.",
