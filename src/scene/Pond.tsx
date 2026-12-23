@@ -6,94 +6,11 @@ import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { S } from "@/lib/store";
 import type { Quality } from "@/lib/store";
-import { clamp, lerp, outCubic, rm, rng, ss } from "@/lib/math";
+import { clamp, lerp, rng, ss } from "@/lib/math";
 import { mixTex } from "./assets";
+import { MakhanaFlower, useFlowerKit } from "./Flower";
 import { OUT } from "./glsl";
 import { BED, colBot, colTop } from "./world";
-
-/* ---------------- Water lily ---------------- */
-
-function petalGeometry() {
-  const U = 10, V = 18;
-  const pos: number[] = [], col: number[] = [], idx: number[] = [];
-  const base = new THREE.Color("#D9588A"), mid = new THREE.Color("#F2A3BF"), tip = new THREE.Color("#FBDDE4"), c = new THREE.Color();
-  let y = 0, z = 0;
-  for (let j = 0; j <= V; j++) {
-    const v = j / V;
-    const ang = -0.12 + 0.5 * v; // long, almost straight petal with a slight upward cup
-    if (j) { y += Math.cos(ang) / V; z -= Math.sin(ang) / V; }
-    const w = 0.158 * Math.pow(Math.sin(Math.PI * Math.pow(v * 0.95 + 0.05, 0.86)), 0.9) + 0.003;
-    for (let i = 0; i <= U; i++) {
-      const u = (i / U) * 2 - 1;
-      pos.push(u * w, y, z - u * u * w * 0.95 + 0.012 * Math.cos(u * 14) * v);
-      c.copy(base).lerp(mid, ss(v, 0.06, 0.5)).lerp(tip, ss(v + 0.12 * Math.abs(u) + 0.03 * Math.cos(u * 22), 0.5, 1.1));
-      col.push(c.r, c.g, c.b);
-      if (i < U && j < V) { const a = j * (U + 1) + i, b = a + U + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
-    }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
-  g.setIndex(idx);
-  g.computeVertexNormals();
-  return g;
-}
-
-/** [petals, closed angle, open angle, scale, base radius, height] from heart to outside */
-const RINGS = [[8, 0.1, 0.8, 0.6, 0.13, 0.06], [10, 0.13, 1.0, 0.82, 0.14, 0.045], [12, 0.17, 1.18, 0.98, 0.14, 0.02], [13, 0.21, 1.38, 1.06, 0.14, 0]] as const;
-const COUNT = RINGS.reduce((n, r) => n + r[0], 0);
-
-function WaterLily({ open, geometry, material, ...props }: { open: () => number; geometry: THREE.BufferGeometry; material: THREE.Material } & Record<string, unknown>) {
-  const inst = useRef<THREE.InstancedMesh>(null!);
-  const heart = useRef<THREE.Group>(null!);
-  const o = useMemo(() => new THREE.Object3D(), []);
-  const jit = useMemo(() => { const r = rng(4); return Array.from({ length: COUNT }, () => [r() - 0.5, r() - 0.5, r() - 0.5]); }, []);
-  const stamens = useMemo(() => {
-    const gs: THREE.BufferGeometry[] = [];
-    for (let i = 0; i < 96; i++) { // golden crown: outer stamens lean out, inner ones fold over the heart
-      const k = Math.sqrt((i + 0.5) / 96), a = i * 2.39996;
-      const g = new THREE.CapsuleGeometry(0.0125 - 0.003 * k, 0.17 + 0.07 * k, 2, 5);
-      g.scale(1, 1, 0.6); g.translate(0, 0.11 + 0.03 * k, 0); g.rotateX(-0.3 + 1.0 * k); g.translate(0, 0.07, 0.03 + 0.11 * k); g.rotateY(a);
-      gs.push(g);
-    }
-    return mergeGeometries(gs)!;
-  }, []);
-  const last = useRef(-1);
-  const time = useRef(0);
-  useFrame((_, dt) => {
-    time.current += Math.min(dt, 0.05);
-    const k = open();
-    const breathe = Math.sin(time.current * 0.7) * 0.012;
-    if (Math.abs(k + breathe - last.current) < 0.0008) return;
-    last.current = k + breathe;
-    let n = 0;
-    RINGS.forEach(([c, a0, a1, s, r, y], ring) => {
-      const kk = outCubic(rm(k, (3 - ring) * 0.13, 0.58 + (3 - ring) * 0.14));
-      for (let i = 0; i < c; i++, n++) {
-        const j = jit[n];
-        o.rotation.set(0, 0, 0); o.position.set(0, 0, 0);
-        o.rotation.order = "YXZ";
-        o.rotation.y = ((i + ring * 0.5) / c) * Math.PI * 2 + j[0] * 0.12;
-        o.rotation.x = lerp(a0, a1 + j[1] * 0.14, kk) + breathe * (ring + 1) * 0.6;
-        o.position.set(Math.sin(o.rotation.y) * r, y, Math.cos(o.rotation.y) * r);
-        o.scale.setScalar(s * (1 + j[2] * 0.09) * lerp(0.86, 1, kk));
-        o.updateMatrix();
-        inst.current.setMatrixAt(n, o.matrix);
-      }
-    });
-    inst.current.instanceMatrix.needsUpdate = true;
-    heart.current.scale.setScalar(lerp(0.6, 1.45, ss(k, 0.3, 0.9)));
-  });
-  return (
-    <group {...props}>
-      <instancedMesh ref={inst} args={[geometry, material, COUNT]} castShadow frustumCulled={false} />
-      <group ref={heart}>
-        <mesh position-y={0.08} scale={[1, 0.6, 1]}><sphereGeometry args={[0.1, 16, 10]} /><meshStandardMaterial color="#E09A2C" roughness={0.7} /></mesh>
-        <mesh geometry={stamens}><meshStandardMaterial color="#FFC23A" emissive="#A85A08" emissiveIntensity={0.35} roughness={0.6} /></mesh>
-      </group>
-    </group>
-  );
-}
 
 /* ---------------- Lily pads ---------------- */
 
@@ -116,14 +33,17 @@ function padTexture() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   return t;
 }
-function padGeometry() {
-  const A = 56, R = 9, gap = 0.2;
+/** With `hole`, the pad is torn open around a stalk of that radius: a ragged edge with raised lips. */
+function padGeometry(hole = 0) {
+  const A = hole ? 88 : 56, R = hole ? 16 : 9, gap = 0.2;
+  const tear = (a: number) => hole * (1.12 + 0.16 * Math.sin(a * 5 + 1) + 0.12 * Math.sin(a * 13) + 0.1 * Math.sin(a * 23 + 2));
   const pos: number[] = [], uv: number[] = [], idx: number[] = [];
   for (let j = 0; j <= R; j++) for (let i = 0; i <= A; i++) {
-    const r = j / R, a = gap / 2 + (i / A) * (Math.PI * 2 - gap) ;
+    const a = gap / 2 + (i / A) * (Math.PI * 2 - gap), r = lerp(hole && tear(a), 1, (j / R) ** (hole ? 1.6 : 1));
+    const lip = hole && 0.075 * Math.exp(-(r - tear(a)) * 16) * (0.65 + 0.5 * Math.sin(a * 9 + 1));
     const wav = 1 + 0.025 * Math.sin(a * 5) + 0.015 * Math.sin(a * 11);
     const x = Math.cos(a) * r * wav, z = Math.sin(a) * r * wav;
-    pos.push(x, 0.015 + 0.05 * Math.pow(r, 7) + 0.012 * Math.sin(a * 7) * r * r - 0.02 * (1 - r) * (1 - r), z);
+    pos.push(x, 0.015 + 0.05 * Math.pow(r, 7) + 0.012 * Math.sin(a * 7) * r * r - 0.02 * (1 - r) * (1 - r) + lip, z);
     uv.push(0.5 + Math.cos(a) * r * 0.49, 0.5 + Math.sin(a) * r * 0.49);
     if (i < A && j < R) { const p = j * (A + 1) + i, q = p + A + 1; idx.push(p, p + 1, q, p + 1, q + 1, q); }
   }
@@ -135,6 +55,14 @@ function padGeometry() {
 }
 /** x, z, radius, turn. Kept clear of the camera's path down the middle. */
 const PADS = [[-1.25, 0.5, 0.95, 0.4], [1.2, -0.35, 1.05, 2.2], [0.35, 1.45, 0.72, 4.1], [-0.5, -1.7, 0.85, 1.2], [2.55, 1.1, 0.8, 5.2], [-2.9, -1.2, 1.1, 3.3], [3.3, -2.3, 1.2, 0.9], [-4.6, 0.8, 0.9, 5.5], [1.5, -4.6, 1.15, 2.7], [-2.1, -5, 1.3, 1.6], [5.3, 0.1, 1.05, 3.9], [-6.2, -3.6, 1.35, 0.2], [6.3, -5.2, 1.4, 4.6], [-3.4, 2.7, 0.62, 2.4], [3.9, 3.2, 0.7, 1.1], [0.4, -8.5, 1.5, 0.6], [-6, -9, 1.6, 3.1], [5, -10, 1.6, 5.8]] as const;
+
+/** The three flowers. Each stands in its own pad, because the plant pushes its bud up through the leaf. */
+const FLOWERS = [
+  { x: 0, z: 0, pad: 0.92, padTurn: 3.4, scale: 1.1, turn: 0.12, lean: [0, -0.03] as [number, number] },
+  { x: 3.5, z: -5.6, pad: 1.1, padTurn: 1.1, scale: 0.98, turn: -0.75, lean: [0.03, 0.06] as [number, number] },
+  { x: -1.9, z: -2.6, pad: 0.9, padTurn: 5, scale: 0.72, turn: 0.9, lean: [0, 0.08] as [number, number] },
+];
+const STALK = 0.15;
 
 /* ---------------- Water ---------------- */
 
@@ -163,15 +91,11 @@ export function Pond({ q }: { q: Quality }) {
   const root = useRef<THREE.Group>(null!);
   const pads = useRef<THREE.InstancedMesh>(null!);
   const { camera } = useThree();
-  const petal = useMemo(petalGeometry, []);
-  const petalMat = useMemo(() => {
-    const m = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.62 });
-    m.onBeforeCompile = (s) => { // light glowing through thin petals
-      s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * vec3(.3, .2, .22);");
-    };
-    return m;
-  }, []);
-  const padG = useMemo(padGeometry, []);
+  const spines = q.tier === "low" ? [1200, 260, 300] : [2400, 560, 700];
+  const kit = useFlowerKit(spines[0]);
+  const hosts = useRef<(THREE.Group | null)[]>([]);
+  const padG = useMemo(() => padGeometry(), []);
+  const tornG = useMemo(() => FLOWERS.map((f) => padGeometry((STALK * f.scale) / f.pad)), []);
   const padM = useMemo(() => new THREE.MeshStandardMaterial({ map: padTexture(), side: THREE.DoubleSide, roughness: 0.5 }), []);
   const stems = useMemo(() => {
     const r = rng(8);
@@ -181,6 +105,7 @@ export function Pond({ q }: { q: Quality }) {
     });
     const c = new THREE.CatmullRomCurve3([[0, 0.05, 0], [0.12, -3, -0.2], [-0.35, -7, -0.7], [-0.7, -11, -1.6], [-0.9, BED, -2.4]].map((p) => new THREE.Vector3(...(p as [number, number, number]))));
     gs.push(new THREE.TubeGeometry(c, 60, 0.05, 8));
+    FLOWERS.slice(1).forEach((f, i) => gs.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([-0.3, -3, -8, BED].map((y, k) => new THREE.Vector3(f.x + Math.sin(k * 1.7 + i) * 0.3 * Math.min(k, 1), y, f.z - k * 0.4))), 40, 0.045, 6)));
     return mergeGeometries(gs)!;
   }, []);
 
@@ -217,6 +142,7 @@ export function Pond({ q }: { q: Quality }) {
     return w;
   }, [q, shared]);
   useEffect(() => () => water.dispose(), [water]);
+  useEffect(() => () => { [padG, ...tornG, stems].forEach((g) => g.dispose()); }, [padG, tornG, stems]);
 
   const underM = useMemo(() => new THREE.ShaderMaterial({
     side: THREE.BackSide, transparent: true,
@@ -273,6 +199,12 @@ export function Pond({ q }: { q: Quality }) {
       o.scale.setScalar(r); o.updateMatrix(); pads.current.setMatrixAt(i, o.matrix);
     });
     pads.current.instanceMatrix.needsUpdate = true;
+    FLOWERS.forEach((f, i) => { // pad and flower drift together, so the tear never opens a gap
+      const g = hosts.current[i]!, k = i + 20;
+      g.position.set(f.x + Math.sin(time * 0.23 + k) * 0.03, 0, f.z + Math.cos(time * 0.19 + k * 2) * 0.03);
+      g.children[0].position.y = 0.07 + Math.sin(time * 0.8 + k * 1.7) * 0.01;
+      g.children[0].rotation.set(Math.sin(time * 0.7 + k) * 0.01, f.padTurn, Math.cos(time * 0.6 + k * 3) * 0.01);
+    });
     const L = lastRip.current;
     if (t < 0.7 && S.pointerSeen && time - L.t > 0.16 && Math.hypot(S.mx - L.x, S.my - L.y) > 0.03) {
       ray.setFromCamera(hit.set(S.mx, S.my, 0) as unknown as THREE.Vector2, camera);
@@ -286,9 +218,12 @@ export function Pond({ q }: { q: Quality }) {
     <group ref={root}>
       <primitive object={water} />
       <mesh rotation-x={-Math.PI / 2} position-y={-0.01} material={underM} renderOrder={2}><planeGeometry args={[70, 70]} /></mesh>
-      <WaterLily open={() => lerp(0.06, 1, S.reveal)} geometry={petal} material={petalMat} position={[0, 0.2, 0]} scale={1.18} rotation={[0.24, 0.12, -0.03]} />
-      <WaterLily open={() => 0.8} geometry={petal} material={petalMat} position={[3.5, 0.14, -5.6]} scale={0.95} rotation={[0.16, 1.2, 0.04]} />
-      <WaterLily open={() => 0.45} geometry={petal} material={petalMat} position={[-1.9, 0.1, -2.6]} scale={0.8} rotation={[0.14, 0.6, 0.05]} />
+      {FLOWERS.map((f, i) => (
+        <group key={i} ref={(g) => { hosts.current[i] = g; }}>
+          <mesh geometry={tornG[i]} material={padM} scale={f.pad} castShadow receiveShadow />
+          <MakhanaFlower kit={kit} phase={i} spines={spines[i]} scale={f.scale} turn={f.turn} lean={f.lean} open={i === 0 ? () => lerp(0.06, 1, S.reveal) : i === 1 ? () => 0.95 : () => 0.02} />
+        </group>
+      ))}
       <instancedMesh ref={pads} args={[padG, padM, PADS.length]} receiveShadow frustumCulled={false} />
       <mesh geometry={stems}><meshStandardMaterial color="#4B7446" roughness={0.8} /></mesh>
       {[[-2.5, 0.9, -3], [3, 1, -6], [-4, 1.3, -10], [4, 1.7, -16]].map(([x, y, z], i) => (

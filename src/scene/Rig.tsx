@@ -37,7 +37,7 @@ export function CameraRig() {
     off.set(lerp(a.off[0], b.off[0], k), lerp(a.off[1], b.off[1], k), lerp(a.off[2], b.off[2], k));
     off.multiplyScalar(lerp(1, lerp(a.pm, b.pm, k), port));
 
-    // slow push-in while the lotus opens
+    // slow push-in while the flower opens
     const intro = 1 - outCubic(S.reveal);
     off.z += intro * 2.2; off.y += intro * 0.5;
 
