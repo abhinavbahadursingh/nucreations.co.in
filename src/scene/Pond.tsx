@@ -6,7 +6,7 @@ import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { S } from "@/lib/store";
 import type { Quality } from "@/lib/store";
-import { clamp, lerp, rng, ss } from "@/lib/math";
+import { clamp, lerp, rm, rng, ss } from "@/lib/math";
 import { mixTex } from "./assets";
 import { MakhanaFlower, useFlowerKit } from "./Flower";
 import { OUT } from "./glsl";
@@ -78,9 +78,9 @@ const PADS = [[-1.25, 0.5, 0.95, 0.4], [1.2, -0.35, 1.05, 2.2], [0.35, 1.45, 0.7
 
 /** The three flowers. Each stands in its own pad, because the plant pushes its bud up through the leaf. */
 const FLOWERS = [
-  { x: 0.2, z: 0, pad: 0.92, padTurn: 3.4, scale: 1.1, turn: 0.12, lean: [0, -0.03] as [number, number] },
-  { x: 3.5, z: -5.6, pad: 1.1, padTurn: 1.1, scale: 0.98, turn: -0.75, lean: [0.03, 0.06] as [number, number] },
-  { x: -1.9, z: -2.6, pad: 0.9, padTurn: 5, scale: 0.72, turn: 0.9, lean: [0, 0.08] as [number, number] },
+  { x: 0.5, z: 0, pad: 0.95, padTurn: 3.4, scale: 1.2, bloom: [0.7, 4.3], turn: 0.12, lean: [0, -0.03] as [number, number] },
+  { x: 3.5, z: -5.6, pad: 1.1, padTurn: 1.1, scale: 1.1, bloom: [1.6, 5], turn: -0.75, lean: [0.03, 0.06] as [number, number] },
+  { x: -1.9, z: -2.6, pad: 0.9, padTurn: 5, scale: 0.88, bloom: [1.2, 4.8], turn: 0.9, lean: [0, 0.08] as [number, number] },
 ];
 const STALK = 0.15;
 
@@ -110,9 +110,11 @@ vec2 wn(vec2 p) {
 export function Pond({ q }: { q: Quality }) {
   const root = useRef<THREE.Group>(null!);
   const pads = useRef<THREE.InstancedMesh>(null!);
-  const { camera } = useThree();
+  const { camera, size } = useThree();
+  const heroX = size.width > size.height ? FLOWERS[0].x : 0; // centred on phones, right of the title on wide screens
   const spines = q.tier === "low" ? [1200, 260, 300] : [2400, 560, 700];
   const kit = useFlowerKit(spines[0]);
+  const bloomed = useRef(0); // seconds since the loader cleared; each bud opens in its own window
   const hosts = useRef<(THREE.Group | null)[]>([]);
   const padG = useMemo(() => padGeometry(), []);
   const tornG = useMemo(() => FLOWERS.map((f) => padGeometry((STALK * f.scale) / f.pad)), []);
@@ -127,11 +129,11 @@ export function Pond({ q }: { q: Quality }) {
       const c = new THREE.CatmullRomCurve3([0, 1, 2, 3, 4].map((k) => new THREE.Vector3(x + (k ? (r() - 0.5) * 1.1 : 0), (-k / 4) * -BED * 1.0 - 0.02, z + (k ? (r() - 0.5) * 1.1 : 0) - (i % 3) * k * 0.2)));
       return new THREE.TubeGeometry(c, 40, 0.028 + 0.012 * r(), 6);
     });
-    const c = new THREE.CatmullRomCurve3([[0.2, -0.3, 0], [0.22, -3, -0.2], [-0.35, -7, -0.7], [-0.7, -11, -1.6], [-0.9, BED, -2.4]].map((p) => new THREE.Vector3(...(p as [number, number, number]))));
+    const c = new THREE.CatmullRomCurve3([[heroX, -0.3, 0], [heroX * 0.8, -3, -0.2], [-0.35, -7, -0.7], [-0.7, -11, -1.6], [-0.9, BED, -2.4]].map((p) => new THREE.Vector3(...(p as [number, number, number]))));
     gs.push(new THREE.TubeGeometry(c, 60, 0.05, 8));
     FLOWERS.slice(1).forEach((f, i) => gs.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([-0.3, -3, -8, BED].map((y, k) => new THREE.Vector3(f.x + Math.sin(k * 1.7 + i) * 0.3 * Math.min(k, 1), y, f.z - k * 0.4))), 40, 0.045, 6)));
     return mergeGeometries(gs)!;
-  }, []);
+  }, [heroX]);
 
   const shared = useMemo(() => ({ uT: { value: 0 } }), []);
   const water = useMemo(() => {
@@ -208,6 +210,7 @@ export function Pond({ q }: { q: Quality }) {
     root.current.visible = t < 2.05 || S.warm;
     if (!root.current.visible) return;
     const time = (shared.uT.value += Math.min(raw, 0.05));
+    if (S.ready) bloomed.current += Math.min(raw, 0.05);
     const u = (water.material as THREE.ShaderMaterial).uniforms;
     const cy = camera.position.y;
     water.visible = cy > 0 || S.warm;
@@ -225,7 +228,7 @@ export function Pond({ q }: { q: Quality }) {
     pads.current.instanceMatrix.needsUpdate = true;
     FLOWERS.forEach((f, i) => { // pad and flower drift together, so the tear never opens a gap
       const g = hosts.current[i]!, k = i + 20;
-      g.position.set(f.x + Math.sin(time * 0.23 + k) * 0.03, 0, f.z + Math.cos(time * 0.19 + k * 2) * 0.03);
+      g.position.set((i ? f.x : heroX) + Math.sin(time * 0.23 + k) * 0.03, 0, f.z + Math.cos(time * 0.19 + k * 2) * 0.03);
       g.children[0].position.y = 0.07 + Math.sin(time * 0.8 + k * 1.7) * 0.01;
       g.children[0].rotation.set(Math.sin(time * 0.7 + k) * 0.01, f.padTurn, Math.cos(time * 0.6 + k * 3) * 0.01);
     });
@@ -245,7 +248,7 @@ export function Pond({ q }: { q: Quality }) {
       {FLOWERS.map((f, i) => (
         <group key={i} ref={(g) => { hosts.current[i] = g; }}>
           <mesh geometry={tornG[i]} material={padM} scale={f.pad} castShadow receiveShadow />
-          <MakhanaFlower kit={kit} phase={i} spines={spines[i]} scale={f.scale} turn={f.turn} lean={f.lean} open={i === 0 ? () => lerp(0.06, 1, S.reveal) : i === 1 ? () => 0.95 : () => 0.02} />
+          <MakhanaFlower kit={kit} phase={i} spines={spines[i]} scale={f.scale} turn={f.turn} lean={f.lean} open={() => rm(bloomed.current, f.bloom[0], f.bloom[1])} />
         </group>
       ))}
       <instancedMesh ref={pads} args={[padG, padM, PADS.length]} receiveShadow frustumCulled={false} />

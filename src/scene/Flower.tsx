@@ -3,19 +3,20 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { clamp, lerp, outCubic, rm, rng, ss } from "@/lib/math";
+import { clamp, lerp, rng, ss } from "@/lib/math";
 
 /**
  * Makhana flower (Euryale ferox): a small violet star on a thick, spiny, golden stalk.
  * Units: the open petal cluster is about 1 wide. y = 0 is the waterline and the sway pivot.
  */
-const TOP = 1.38; // where petals and sepals attach
+const HEAD = 1.38; // petals and sepals are drawn this much larger than the stalk
+const TOP = 0.84; // where petals and sepals attach
 const FOOT = -0.55; // stalk carries on under water and meets the stem
 
 /** Centre line: nearly straight, easing towards the viewer (+z) near the head. */
 const line = (y: number, out: THREE.Vector3) => { const k = clamp(y / TOP); return out.set(0.045 * Math.sin(k * 3.1), y, 0.2 * k ** 2.3); };
 /** Stalk radius, swelling into the urn-shaped base, then a neck under the petals. */
-const girth = (y: number) => lerp(0.05, 0.14, ss(y, FOOT, 0)) + 0.115 * ss(y, 0.72, 1.1) - 0.1 * ss(y, 1.17, TOP) + 0.01 * Math.sin(y * 9);
+const girth = (y: number) => lerp(0.05, 0.14, ss(y, FOOT, 0)) + 0.165 * ss(y, 0.2, 0.56) - 0.1 * ss(y, 0.62, TOP) + 0.01 * Math.sin(y * 9);
 
 function frame(y: number) {
   const p = line(y, new THREE.Vector3()), T = line(y + 0.01, new THREE.Vector3()).sub(line(y - 0.01, new THREE.Vector3())).normalize();
@@ -41,7 +42,7 @@ function bodyGeometry() {
       const a = (i / A) * Math.PI * 2, rib = Math.cos(a * 9);
       const r = girth(y) * (1 + 0.035 * rib);
       s.pos.push(f.p.x + (f.X.x * Math.cos(a) + f.Z.x * Math.sin(a)) * r, f.p.y + (f.X.y * Math.cos(a) + f.Z.y * Math.sin(a)) * r, f.p.z + (f.X.z * Math.cos(a) + f.Z.z * Math.sin(a)) * r);
-      c.copy(gold).lerp(shade, clamp(0.32 - 0.22 * rib + 0.22 * Math.sin(y * 7 + a * 2) + 0.7 * ss(y, 0.05, -0.3) + 0.35 * ss(y, 1.2, TOP)));
+      c.copy(gold).lerp(shade, clamp(0.32 - 0.22 * rib + 0.22 * Math.sin(y * 7 + a * 2) + 0.7 * ss(y, 0.05, -0.3) + 0.35 * ss(y, 0.7, TOP)));
       s.col.push(c.r, c.g, c.b);
       if (i < A && j < H) { const p = j * (A + 1) + i, q = p + A + 1; s.idx.push(p, q, p + 1, p + 1, q, q + 1); }
     }
@@ -104,7 +105,7 @@ function spineMatrices(n: number) {
   const up = new THREE.Vector3(0, 1, 0), d = new THREE.Vector3(), p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(), m = new THREE.Matrix4();
   for (let i = 0; i < n;) {
     const y = lerp(-0.12, TOP - 0.02, r()), R = girth(y);
-    if (r() > R / 0.26) continue; // even density per area
+    if (r() > R / 0.32) continue; // even density per area
     const f = frame(y), a = r() * Math.PI * 2, len = 0.04 + r() ** 1.4 * 0.08;
     d.copy(f.X).multiplyScalar(Math.cos(a)).addScaledVector(f.Z, Math.sin(a));
     p.copy(f.p).addScaledVector(d, R * 0.97);
@@ -156,7 +157,7 @@ export function MakhanaFlower({ kit, open, spines, phase, scale, turn, lean = [0
     last.current = k + breathe;
     let n = 0;
     LAYERS.forEach(([c, a0, a1, len], l) => {
-      const kk = outCubic(rm(k, (2 - l) * 0.16, 0.62 + (2 - l) * 0.18)), r = 0.045 + l * 0.04;
+      const kk = ss(k, (2 - l) * 0.16, 0.66 + (2 - l) * 0.17), r = 0.045 + l * 0.04;
       for (let i = 0; i < c; i++, n++) {
         const j = jit[n], th = ((i + l * 0.5) / c) * Math.PI * 2 + j[0] * 0.2;
         o.rotation.set(lerp(a0, a1 + j[1] * 0.16, kk) + breathe * (l + 1) * 0.6, th, j[2] * 0.15);
@@ -165,12 +166,12 @@ export function MakhanaFlower({ kit, open, spines, phase, scale, turn, lean = [0
       }
     });
     petals.current.instanceMatrix.needsUpdate = true;
-    const so = outCubic(rm(k, 0.05, 0.7));
+    const so = ss(k, 0, 0.66);
     for (let i = 0; i < 4; i++) {
       const j = jit[PETALS + i], th = (i / 4) * Math.PI * 2 + 0.62 + j[0] * 0.2;
       o.rotation.set(lerp(-0.3, 1.47 + j[1] * 0.1, so) + breathe, th, 0);
       o.position.set(Math.sin(th) * 0.15, -0.045, Math.cos(th) * 0.15);
-      o.scale.set(lerp(1.45, 1.15, so), lerp(0.7, 1.12 + j[2] * 0.08, so), 1); o.updateMatrix(); sepals.current.setMatrixAt(i, o.matrix);
+      o.scale.set(lerp(1.45, 1.15, so), lerp(0.7, 0.98 + j[2] * 0.08, so), 1); o.updateMatrix(); sepals.current.setMatrixAt(i, o.matrix);
     }
     sepals.current.instanceMatrix.needsUpdate = true;
   });
@@ -179,7 +180,7 @@ export function MakhanaFlower({ kit, open, spines, phase, scale, turn, lean = [0
       <group scale={scale} rotation-y={turn}>
         <mesh geometry={kit.body} material={kit.barkM} castShadow receiveShadow />
         <primitive object={coat} />
-        <group position={head.p} quaternion={head.q}>
+        <group position={head.p} quaternion={head.q} scale={HEAD}>
           <instancedMesh ref={petals} args={[kit.petal, kit.petalM, PETALS]} castShadow frustumCulled={false} />
           <instancedMesh ref={sepals} args={[kit.sepal, kit.petalM, 4]} castShadow frustumCulled={false} />
         </group>

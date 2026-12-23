@@ -26,7 +26,7 @@ const run = async (tag, o) => {
       scrollTo({ top: Math.round(y), behavior: "instant" });
       requestAnimationFrame(() => requestAnimationFrame(() => { __nu.t = __nu.target; })); // skip the easing, not the maths
     }, t);
-    await page.waitForTimeout(name === "hero" ? 2600 : name === "contact" ? 4600 : 1150);
+    await page.waitForTimeout(name === "hero" ? 5200 : name === "contact" ? 4600 : 1150);
     await page.screenshot({ path: `shots/${tag}-${name}.png` });
   }
   console.log(`[${tag}] live in ${live}ms, overflow-x ${over}px, gpu: ${await page.evaluate(() => { const g = document.createElement("canvas").getContext("webgl2"), e = g?.getExtension("WEBGL_debug_renderer_info"); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : "?"; })}\n` + [...log].map((l) => "  " + l).join("\n"));

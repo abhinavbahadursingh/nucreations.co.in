@@ -125,7 +125,7 @@ export function Floaters({ q }: { q: Quality }) {
     const port = size.width < size.height;
     return Array.from({ length: per * 5 }, (_, i) => ({ x: ((i * 0.618034) % 1) * 2 - 1, y: ((i + 0.5) / (per * 5)) * 2 - 1 })).map(({ x, y }, i) => ({
       // spread over the screen, but never behind the small text
-      ...(port ? i % 2 ? { x: 0.1 + (x + 1) * 0.4, y: 0.3 + (y + 1) * 0.1 } : { x: x * 0.95, y: -1.0 + y * 0.06 } : x < 0.05 && y < 0.15 ? { x: 0.12 + (x + 1) * 0.8, y: y * 0.8 + 0.2 } : { x, y }), z: 4.2 + r() * 6.5, s: 0.085 + r() ** 2 * 0.17, p: r() * 6.28,
+      ...(port ? i % 2 ? { x: 0.1 + (x + 1) * 0.4, y: 0.3 + (y + 1) * 0.1 } : { x: Math.sign(x) * (0.72 + 0.2 * Math.abs(x)), y: -0.66 + y * 0.1 } : x < 0.05 && y < 0.15 ? { x: 0.12 + (x + 1) * 0.8, y: y * 0.8 + 0.2 } : { x, y }), z: 4.2 + r() * 6.5, s: 0.085 + r() ** 2 * 0.17, p: r() * 6.28,
       ax: new THREE.Vector3(r() - 0.5, r() - 0.5, r() - 0.5).normalize(), o: new THREE.Vector2(), v: new THREE.Vector2(),
     }));
   }, [per]);

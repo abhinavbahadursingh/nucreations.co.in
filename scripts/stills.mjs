@@ -7,11 +7,11 @@ await new Promise((r) => srv.stdout.once("data", r));
 const b = await chromium.launch({ channel: "chrome", args: ["--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=d3d11"] });
 const go = async (tag, o) => {
   const p = await b.newPage(o); await p.goto(`http://localhost:${port}/?q=high`); await p.waitForSelector("html.is-live");
-  if (tag === "og") { await p.addStyleTag({ content: ".btn,.hint,.lead{display:none!important}" }); await p.waitForTimeout(3200); await sharp(await p.screenshot()).jpeg({ quality: 86 }).toFile("public/og.jpg"); return p.close(); }
+  if (tag === "og") { await p.addStyleTag({ content: ".btn,.hint,.lead{display:none!important}" }); await p.waitForTimeout(5200); await sharp(await p.screenshot()).jpeg({ quality: 86 }).toFile("public/og.jpg"); return p.close(); }
   await p.addStyleTag({ content: "main,header,footer{opacity:0!important}" });
   for (const [n, t] of stops) {
     await p.evaluate((t) => { const s = document.querySelectorAll("[data-sec]"), i = Math.floor(t + 1e-6), e = s[i]; scrollTo({ top: i === 6 ? e.offsetTop : e.offsetTop + ((t - i) / 0.7) * (e.offsetHeight - innerHeight), behavior: "instant" }); requestAnimationFrame(() => requestAnimationFrame(() => { __nu.t = __nu.target; })); }, t);
-    await p.waitForTimeout(n === "hero" ? 3200 : n === "contact" ? 4500 : 450);
+    await p.waitForTimeout(n === "hero" ? 5200 : n === "contact" ? 4500 : 450);
     await sharp(await p.screenshot()).webp({ quality: 76 }).toFile(`public/static/${n}-${tag}.webp`);
   }
   await p.close();
