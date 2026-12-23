@@ -98,11 +98,11 @@ export function Experience() {
     });
 
     // words tied to the exact moment of the pop
-    const beats = [...document.querySelectorAll<HTMLElement>("[data-t]")].map((el) => ({ el, k: el.dataset.t!.split(",").map(Number), pop: "pop" in el.dataset, on: -1 }));
+    const beats = [...document.querySelectorAll<HTMLElement>("[data-t]")].map((el) => ({ el, k: el.dataset.t!.split(",").map(Number), pop: "pop" in el.dataset, portrait: "portrait" in el.dataset, on: -1 }));
     const tick = () => {
       const t = S.t;
       for (const b of beats) {
-        const i = ss(t, b.k[0], b.k[1]), o = i * (1 - ss(t, b.k[2], b.k[3]));
+        const i = ss(t, b.k[0], b.k[1]), o = b.portrait && innerWidth > innerHeight ? 1 : i * (1 - ss(t, b.k[2], b.k[3])); // the hero title only makes way on phones
         if (o === b.on) continue;
         b.on = o;
         b.el.style.opacity = String(o);

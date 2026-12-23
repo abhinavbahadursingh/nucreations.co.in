@@ -4,7 +4,7 @@ import { mkdirSync } from "node:fs";
 import { chromium } from "playwright-core";
 const args = process.argv.slice(2), opt = (k) => args.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3);
 const filter = args.find((a) => !a.startsWith("--")), only = opt("size"), query = opt("query") ?? "";
-const stops = [["hero", 0], ["cross", 0.85], ["dive-a", 1.05], ["dive-b", 1.6], ["pop-1heat", 2.1], ["pop-2wait", 2.33], ["pop-3crack", 2.405], ["pop-4burst", 2.45], ["pop-5pop", 2.55], ["pop-6many", 2.69], ["product-a", 3.12], ["product", 3.62], ["why-1", 4], ["why-2", 4.2333], ["why-3", 4.4667], ["why-4", 4.7], ["about", 5.4], ["contact", 6]].filter(([n]) => !filter || new RegExp(filter).test(n));
+const stops = [["hero", 0], ["hero-mid", 0.35], ["hero-end", 0.62], ["cross", 0.85], ["dive-a", 1.05], ["dive-b", 1.6], ["pop-1heat", 2.1], ["pop-2wait", 2.33], ["pop-3crack", 2.405], ["pop-4burst", 2.45], ["pop-5pop", 2.55], ["pop-6many", 2.69], ["product-a", 3.12], ["product", 3.62], ["why-1", 4], ["why-2", 4.2333], ["why-3", 4.4667], ["why-4", 4.7], ["about", 5.4], ["contact", 6]].filter(([n]) => !filter || new RegExp(filter).test(n));
 mkdirSync("shots", { recursive: true });
 const port = 4100 + Math.floor(Math.random() * 800);
 const srv = spawn(process.execPath, ["scripts/serve.mjs"], { env: { ...process.env, PORT: port } });

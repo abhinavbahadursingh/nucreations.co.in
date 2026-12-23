@@ -17,9 +17,11 @@ export default function Page() {
         <section id="hero" data-sec className="sec dark-ink" style={h("150svh")} aria-label={brand.name}>
           <Still name="hero" />
           <div className="stage pin">
+            <div data-t="-2,-1,0.36,0.5" data-portrait>
             <h1 className="h h-xl hero-in mt-[1svh] md:mt-[3svh]"><span className="block">{n1}</span> <span className="block">{n2.join(" ")}</span></h1>
             <div className="mt-[4.5svh] max-w-[31rem] md:mt-[4.5svh]">
               <p className="h hero-in text-[clamp(1.75rem,2.9vw,2.75rem)]">{hero.headline}</p>
+            </div>
             </div>
             <div className="hero-in mt-auto flex w-full flex-wrap items-center justify-between gap-4 md:mt-7"><WhatsApp /></div>
             <div className="hero-in absolute inset-x-0 bottom-6 flex justify-center md:bottom-8">

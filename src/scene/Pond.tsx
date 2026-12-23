@@ -58,7 +58,7 @@ const PADS = [[-1.25, 0.5, 0.95, 0.4], [1.2, -0.35, 1.05, 2.2], [0.35, 1.45, 0.7
 
 /** The three flowers. Each stands in its own pad, because the plant pushes its bud up through the leaf. */
 const FLOWERS = [
-  { x: 0, z: 0, pad: 0.92, padTurn: 3.4, scale: 1.1, turn: 0.12, lean: [0, -0.03] as [number, number] },
+  { x: 0.2, z: 0, pad: 0.92, padTurn: 3.4, scale: 1.1, turn: 0.12, lean: [0, -0.03] as [number, number] },
   { x: 3.5, z: -5.6, pad: 1.1, padTurn: 1.1, scale: 0.98, turn: -0.75, lean: [0.03, 0.06] as [number, number] },
   { x: -1.9, z: -2.6, pad: 0.9, padTurn: 5, scale: 0.72, turn: 0.9, lean: [0, 0.08] as [number, number] },
 ];
@@ -103,7 +103,7 @@ export function Pond({ q }: { q: Quality }) {
       const c = new THREE.CatmullRomCurve3([0, 1, 2, 3, 4].map((k) => new THREE.Vector3(x + (k ? (r() - 0.5) * 1.1 : 0), (-k / 4) * -BED * 1.0 - 0.02, z + (k ? (r() - 0.5) * 1.1 : 0) - (i % 3) * k * 0.2)));
       return new THREE.TubeGeometry(c, 40, 0.028 + 0.012 * r(), 6);
     });
-    const c = new THREE.CatmullRomCurve3([[0, 0.05, 0], [0.12, -3, -0.2], [-0.35, -7, -0.7], [-0.7, -11, -1.6], [-0.9, BED, -2.4]].map((p) => new THREE.Vector3(...(p as [number, number, number]))));
+    const c = new THREE.CatmullRomCurve3([[0.2, -0.3, 0], [0.22, -3, -0.2], [-0.35, -7, -0.7], [-0.7, -11, -1.6], [-0.9, BED, -2.4]].map((p) => new THREE.Vector3(...(p as [number, number, number]))));
     gs.push(new THREE.TubeGeometry(c, 60, 0.05, 8));
     FLOWERS.slice(1).forEach((f, i) => gs.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([-0.3, -3, -8, BED].map((y, k) => new THREE.Vector3(f.x + Math.sin(k * 1.7 + i) * 0.3 * Math.min(k, 1), y, f.z - k * 0.4))), 40, 0.045, 6)));
     return mergeGeometries(gs)!;
