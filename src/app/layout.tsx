@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   title: copy.meta.title,
   description: copy.meta.description,
   alternates: { canonical: "/" },
-  openGraph: { type: "website", url: "/", siteName: brand.name, title: copy.meta.title, description: copy.meta.description, locale: "en_IN", images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Popped makhana floating over a lotus pond at dawn, with the name Nu Creations" }] },
+  openGraph: { type: "website", url: "/", siteName: brand.name, title: copy.meta.title, description: copy.meta.description, locale: "en_IN", images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Popped makhana floating over a water lily pond at dawn, with the name Nu Creations" }] },
   twitter: { card: "summary_large_image", title: copy.meta.title, description: copy.meta.description, images: ["/og.jpg"] },
   icons: { icon: [{ url: "/favicon.svg", type: "image/svg+xml" }, { url: "/favicon-48.png", sizes: "48x48", type: "image/png" }], apple: "/apple-touch-icon.png" },
 };

@@ -11,21 +11,21 @@ import { mixTex } from "./assets";
 import { OUT } from "./glsl";
 import { BED, colBot, colTop } from "./world";
 
-/* ---------------- Lotus ---------------- */
+/* ---------------- Water lily ---------------- */
 
 function petalGeometry() {
   const U = 10, V = 18;
   const pos: number[] = [], col: number[] = [], idx: number[] = [];
-  const base = new THREE.Color("#F8E6C8"), mid = new THREE.Color("#F3A9BE"), tip = new THREE.Color("#DB4478"), c = new THREE.Color();
+  const base = new THREE.Color("#D9588A"), mid = new THREE.Color("#F2A3BF"), tip = new THREE.Color("#FBDDE4"), c = new THREE.Color();
   let y = 0, z = 0;
   for (let j = 0; j <= V; j++) {
     const v = j / V;
-    const ang = -0.5 + 1.0 * v; // petal curls up along its length
+    const ang = -0.12 + 0.5 * v; // long, almost straight petal with a slight upward cup
     if (j) { y += Math.cos(ang) / V; z -= Math.sin(ang) / V; }
-    const w = 0.27 * Math.pow(Math.sin(Math.PI * Math.pow(v * 0.97 + 0.03, 0.82)), 0.8) + 0.004;
+    const w = 0.158 * Math.pow(Math.sin(Math.PI * Math.pow(v * 0.95 + 0.05, 0.86)), 0.9) + 0.003;
     for (let i = 0; i <= U; i++) {
       const u = (i / U) * 2 - 1;
-      pos.push(u * w, y, z - u * u * w * 0.75 + 0.012 * Math.cos(u * 14) * v);
+      pos.push(u * w, y, z - u * u * w * 0.95 + 0.012 * Math.cos(u * 14) * v);
       c.copy(base).lerp(mid, ss(v, 0.06, 0.5)).lerp(tip, ss(v + 0.12 * Math.abs(u) + 0.03 * Math.cos(u * 22), 0.5, 1.1));
       col.push(c.r, c.g, c.b);
       if (i < U && j < V) { const a = j * (U + 1) + i, b = a + U + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
@@ -40,20 +40,20 @@ function petalGeometry() {
 }
 
 /** [petals, closed angle, open angle, scale, base radius, height] from heart to outside */
-const RINGS = [[6, 0.1, 0.32, 0.74, 0.12, 0.1], [8, 0.13, 0.62, 0.92, 0.14, 0.07], [9, 0.17, 0.95, 1.04, 0.16, 0.03], [10, 0.21, 1.27, 1.06, 0.17, 0]] as const;
+const RINGS = [[8, 0.1, 0.8, 0.6, 0.13, 0.06], [10, 0.13, 1.0, 0.82, 0.14, 0.045], [12, 0.17, 1.18, 0.98, 0.14, 0.02], [13, 0.21, 1.38, 1.06, 0.14, 0]] as const;
 const COUNT = RINGS.reduce((n, r) => n + r[0], 0);
 
-function Lotus({ open, geometry, material, ...props }: { open: () => number; geometry: THREE.BufferGeometry; material: THREE.Material } & Record<string, unknown>) {
+function WaterLily({ open, geometry, material, ...props }: { open: () => number; geometry: THREE.BufferGeometry; material: THREE.Material } & Record<string, unknown>) {
   const inst = useRef<THREE.InstancedMesh>(null!);
   const heart = useRef<THREE.Group>(null!);
   const o = useMemo(() => new THREE.Object3D(), []);
   const jit = useMemo(() => { const r = rng(4); return Array.from({ length: COUNT }, () => [r() - 0.5, r() - 0.5, r() - 0.5]); }, []);
   const stamens = useMemo(() => {
     const gs: THREE.BufferGeometry[] = [];
-    for (let i = 0; i < 46; i++) {
-      const a = i * 2.4, r = 0.13 + 0.05 * (i % 3) / 2;
-      const g = new THREE.CapsuleGeometry(0.0085, 0.13, 2, 5);
-      g.translate(0, 0.09, 0); g.rotateX(0.35 + (i % 3) * 0.17); g.translate(0, 0.08, r); g.rotateY(a);
+    for (let i = 0; i < 96; i++) { // golden crown: outer stamens lean out, inner ones fold over the heart
+      const k = Math.sqrt((i + 0.5) / 96), a = i * 2.39996;
+      const g = new THREE.CapsuleGeometry(0.0125 - 0.003 * k, 0.17 + 0.07 * k, 2, 5);
+      g.scale(1, 1, 0.6); g.translate(0, 0.11 + 0.03 * k, 0); g.rotateX(-0.3 + 1.0 * k); g.translate(0, 0.07, 0.03 + 0.11 * k); g.rotateY(a);
       gs.push(g);
     }
     return mergeGeometries(gs)!;
@@ -82,17 +82,14 @@ function Lotus({ open, geometry, material, ...props }: { open: () => number; geo
       }
     });
     inst.current.instanceMatrix.needsUpdate = true;
-    heart.current.scale.setScalar(lerp(0.6, 1, ss(k, 0.3, 0.9)));
+    heart.current.scale.setScalar(lerp(0.6, 1.45, ss(k, 0.3, 0.9)));
   });
   return (
     <group {...props}>
       <instancedMesh ref={inst} args={[geometry, material, COUNT]} castShadow frustumCulled={false} />
       <group ref={heart}>
-        <mesh position-y={0.16}><cylinderGeometry args={[0.13, 0.07, 0.17, 20]} /><meshStandardMaterial color="#C9C46A" roughness={0.7} /></mesh>
-        {Array.from({ length: 8 }, (_, i) => (
-          <mesh key={i} position={[i ? Math.sin(i * 0.9) * 0.082 : 0, 0.247, i ? Math.cos(i * 0.9) * 0.082 : 0]} scale={[1, 0.5, 1]}><sphereGeometry args={[0.019, 8, 6]} /><meshStandardMaterial color="#7E7A34" /></mesh>
-        ))}
-        <mesh geometry={stamens}><meshStandardMaterial color="#F2BE55" roughness={0.6} /></mesh>
+        <mesh position-y={0.08} scale={[1, 0.6, 1]}><sphereGeometry args={[0.1, 16, 10]} /><meshStandardMaterial color="#E09A2C" roughness={0.7} /></mesh>
+        <mesh geometry={stamens}><meshStandardMaterial color="#FFC23A" emissive="#A85A08" emissiveIntensity={0.35} roughness={0.6} /></mesh>
       </group>
     </group>
   );
@@ -289,11 +286,9 @@ export function Pond({ q }: { q: Quality }) {
     <group ref={root}>
       <primitive object={water} />
       <mesh rotation-x={-Math.PI / 2} position-y={-0.01} material={underM} renderOrder={2}><planeGeometry args={[70, 70]} /></mesh>
-      <Lotus open={() => lerp(0.06, 1, S.reveal)} geometry={petal} material={petalMat} position={[0, 0.16, 0]} scale={1.12} rotation={[0.1, 0.3, -0.04]} />
-      <Lotus open={() => 0.42} geometry={petal} material={petalMat} position={[3.5, 0.34, -5.6]} scale={0.85} rotation={[0.05, 1.2, 0.1]} />
-      <Lotus open={() => 0.05} geometry={petal} material={petalMat} position={[-2.2, 0.6, -3.4]} scale={0.72} rotation={[0.12, 0.6, 0.14]} />
-      <mesh position={[-2.24, 0.3, -3.4]} rotation-z={0.08}><cylinderGeometry args={[0.03, 0.035, 0.75, 8]} /><meshStandardMaterial color="#5C8F52" /></mesh>
-      <mesh position={[3.5, 0.15, -5.6]}><cylinderGeometry args={[0.035, 0.035, 0.5, 8]} /><meshStandardMaterial color="#5C8F52" /></mesh>
+      <WaterLily open={() => lerp(0.06, 1, S.reveal)} geometry={petal} material={petalMat} position={[0, 0.2, 0]} scale={1.18} rotation={[0.24, 0.12, -0.03]} />
+      <WaterLily open={() => 0.8} geometry={petal} material={petalMat} position={[3.5, 0.14, -5.6]} scale={0.95} rotation={[0.16, 1.2, 0.04]} />
+      <WaterLily open={() => 0.45} geometry={petal} material={petalMat} position={[-1.9, 0.1, -2.6]} scale={0.8} rotation={[0.14, 0.6, 0.05]} />
       <instancedMesh ref={pads} args={[padG, padM, PADS.length]} receiveShadow frustumCulled={false} />
       <mesh geometry={stems}><meshStandardMaterial color="#4B7446" roughness={0.8} /></mesh>
       {[[-2.5, 0.9, -3], [3, 1, -6], [-4, 1.3, -10], [4, 1.7, -16]].map(([x, y, z], i) => (
