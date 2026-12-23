@@ -10,13 +10,13 @@ export type Flavour = {
   name: string;
   /** One short line shown under the flavour name. */
   note: string;
-  /** Main pouch colour. */
-  pouch: string;
-  /** Second pouch colour, used for the wave at the bottom and the badge. */
+  /** Main container colour. */
+  pack: string;
+  /** Second colour, used for the lid, the wave at the bottom and the badge. */
   accent: string;
-  /** Tint of the studio light behind the pouch. Keep it pale. */
+  /** Tint of the studio light behind the container. Keep it pale. */
   light: string;
-  /** Little 3D ingredient that orbits the pouch, and its colour. */
+  /** Little 3D ingredient that orbits the container, and its colour. */
   ingredient: { shape: IngredientShape; colour: string };
 };
 
@@ -38,13 +38,13 @@ export const brand = {
 };
 
 /**
- * Leave this empty to show one pouch marked "Flavours coming soon".
+ * Leave this empty to show one container marked "Flavours coming soon".
  * Add entries and the page grows a flavour switcher by itself. Format:
  *
  *   {
  *     name: "Your flavour",
  *     note: "One short line about it.",
- *     pouch: "#2F6B4F", accent: "#0E2F27", light: "#E4F0DC",
+ *     pack: "#2F6B4F", accent: "#0E2F27", light: "#E4F0DC",
  *     ingredient: { shape: "leaf", colour: "#4E9A55" },
  *   },
  */
@@ -77,11 +77,10 @@ export const copy = {
   },
   product: {
     title: "Meet our makhana.",
-    body: "Popped lotus seeds in a pouch, ready for your hand.",
+    body: "Crunchy makhana, ready for your hand.",
     soon: "Flavours coming soon",
-    soonNote: "They're not final yet.",
     choose: "Pick a flavour",
-    drag: "Drag the pouch to turn it",
+    drag: "Drag the container to turn it",
   },
   why: {
     title: "Why makhana?",

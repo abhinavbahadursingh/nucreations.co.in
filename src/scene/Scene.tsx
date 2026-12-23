@@ -12,7 +12,7 @@ import { Bowl } from "./Bowl";
 import { label } from "./label";
 import { Burst, Floaters, Hero } from "./Pop";
 import { Pond } from "./Pond";
-import { Pouch } from "./Pouch";
+import { Canister } from "./Canister";
 import { CameraRig, focus, Lights } from "./Rig";
 import { Bed, Motes } from "./Under";
 import { About, Why } from "./Why";
@@ -33,7 +33,7 @@ function Effects() {
 function Warm({ onReady }: { onReady: () => void }) {
   const { gl, scene, camera } = useThree();
   const n = useRef(0);
-  useEffect(() => { flavours.forEach((_, i) => { gl.initTexture(label("front", i)); gl.initTexture(label("back", i)); }); }, [gl]);
+  useEffect(() => { flavours.forEach((_, i) => { gl.initTexture(label(i)); }); }, [gl]);
   useFrame(() => {
     n.current++;
     if (n.current === 2) S.warm = true;
@@ -106,7 +106,7 @@ export default function Scene({ q, onProgress, onReady, onFail }: { q: Quality; 
       <Lights q={q} />
       <Backdrop />
       <Pond q={q} /><Floaters q={q} /><Bed q={q} /><Motes q={q} />
-      <Hero /><Burst q={q} /><Pouch /><Why /><About /><Bowl q={q} />
+      <Hero /><Burst q={q} /><Canister /><Why /><About /><Bowl q={q} />
       {post && <Effects />}
       <Warm onReady={onReady} />
       <Governor q={q} onDropPost={() => setPost(false)} />

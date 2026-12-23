@@ -2,9 +2,10 @@ import * as THREE from "three";
 import { brand, copy, flavours } from "@/config/site";
 import { rng } from "@/lib/math";
 
-export const defaultLook = { pouch: "#E4608F", accent: "#193751", light: "#FFF6E4" };
+export const defaultLook = { pack: "#E4608F", accent: "#193751", light: "#FFF6E4" };
 const CREAM = "#FBEFD8";
-const W = 1024, H = 1490;
+/** One wrap-around label: front artwork in the middle, back artwork across the join. */
+const W = 2600, H = 1020;
 
 const fontVar = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "sans-serif";
 
@@ -27,57 +28,47 @@ function printPuff(x: CanvasRenderingContext2D, cx: number, cy: number, r: numbe
   x.restore();
 }
 
-function draw(face: "front" | "back", i: number) {
+function draw(i: number) {
   const f = flavours[i];
   const look = f ?? defaultLook;
   const c = document.createElement("canvas"); c.width = W; c.height = H;
   const x = c.getContext("2d")!;
   const disp = fontVar("--font-modak"), body = fontVar("--font-anek");
-  x.fillStyle = look.pouch; x.fillRect(0, 0, W, H);
+  x.fillStyle = look.pack; x.fillRect(0, 0, W, H);
 
-  // pond ripples rising from the base
-  x.save(); x.fillStyle = look.accent;
-  x.beginPath(); x.moveTo(0, H);
-  const wave = (y: number, amp: number, ph: number) => { for (let k = 0; k <= W; k += 16) x.lineTo(k, y + Math.sin(k / 118 + ph) * amp + Math.sin(k / 53 + ph) * amp * 0.25); };
-  x.lineTo(0, 1090); wave(1090, 20, 0.6); x.lineTo(W, H); x.fill();
-  x.strokeStyle = look.pouch; x.globalAlpha = 0.55; x.lineWidth = 5;
-  for (let k = 1; k < 7; k++) { x.beginPath(); const y = 1090 + k * 46; x.moveTo(0, y + Math.sin(0.6 + k * 0.5) * 18); wave(y, 18, 0.6 + k * 0.5); x.stroke(); }
-  x.restore();
+  // pond ripples rising from the base; whole waves only, so the label joins up behind
+  const TAU = Math.PI * 2, wave = (y: number, amp: number, ph: number) => { for (let k = 0; k <= W; k += 13) x.lineTo(k, y + Math.sin((k / W) * TAU * 4 + ph) * amp + Math.sin((k / W) * TAU * 9 + ph) * amp * 0.25); };
+  x.fillStyle = look.accent; x.beginPath(); x.moveTo(0, H); wave(745, 16, 0.6); x.lineTo(W, H); x.fill();
+  x.strokeStyle = look.pack; x.globalAlpha = 0.5; x.lineWidth = 4;
+  for (let k = 1; k < 7; k++) { x.beginPath(); wave(745 + k * 38, 14, 0.6 + k * 0.5); x.stroke(); }
+  x.globalAlpha = 1;
 
-  // sealed top
-  x.fillStyle = "rgba(0,0,0,.07)"; x.fillRect(0, 0, W, 118);
-  x.strokeStyle = "rgba(255,255,255,.16)"; x.lineWidth = 3;
-  for (let y = 14; y < 112; y += 12) { x.beginPath(); x.moveTo(0, y); x.lineTo(W, y); x.stroke(); }
-
-  x.textAlign = "center"; x.textBaseline = "alphabetic";
+  x.textAlign = "center"; x.textBaseline = "alphabetic"; x.fillStyle = CREAM;
   const fit = (t: string, font: (s: number) => string, size: number, max: number) => { x.font = font(size); const w = x.measureText(t).width; if (w > max) x.font = font((size * max) / w); };
-  x.fillStyle = CREAM;
-  if (face === "front") {
-    fit(brand.name, (s) => `${s}px ${disp}`, 74, 640); x.fillText(brand.name, W / 2, 238);
-    fit("Makhana", (s) => `${s}px ${disp}`, 260, 830); x.fillText("Makhana", W / 2, 470);
-    x.font = `600 45px ${body}`; x.fillText("Popped lotus seeds", W / 2, 540);
-    const P: [number, number, number][] = [[250, 1010, 120], [775, 1015, 130], [512, 1040, 150], [375, 850, 122], [648, 842, 128], [512, 690, 100], [160, 860, 62], [868, 838, 56], [772, 690, 44], [268, 700, 48]];
-    P.forEach(([a, b, r], k) => printPuff(x, a, b, r, k * 7 + 5));
-    const tag = f ? f.name : copy.product.soon;
-    fit(tag, (s) => `700 ${s}px ${body}`, 52, 620);
-    const w = x.measureText(tag).width + 84;
-    x.fillStyle = CREAM; x.beginPath(); x.roundRect(W / 2 - w / 2, 1240, w, 96, 48); x.fill();
-    x.fillStyle = look.accent; x.fillText(tag, W / 2, 1306);
-  } else {
-    fit("From pond", (s) => `${s}px ${disp}`, 170, 760); x.fillText("From pond", W / 2, 420); x.fillText("to pop.", W / 2, 580);
-    x.font = `500 44px ${body}`;
-    ["Makhana starts as a dark seed", "in a still pond. Add heat,", "wait, and it pops."].forEach((l, k) => x.fillText(l, W / 2, 700 + k * 58));
-    printPuff(x, W / 2, 965, 92, 3);
-    x.font = `600 42px ${body}`; x.fillText(brand.domain, W / 2, 1300);
+  const m = W / 2;
+  fit(brand.name, (s) => `${s}px ${disp}`, 66, 460); x.fillText(brand.name, m, 146);
+  fit("Makhana", (s) => `${s}px ${disp}`, 215, 660); x.fillText("Makhana", m, 330);
+  const P: [number, number, number][] = [[-205, 690, 92], [205, 694, 98], [0, 714, 116], [-108, 566, 92], [104, 560, 96], [0, 440, 74], [-262, 556, 46], [264, 548, 42], [186, 440, 33], [-186, 446, 36]];
+  P.forEach(([a, b, r], k) => printPuff(x, m + a, b, r, k * 7 + 5));
+  const tag = f ? f.name : copy.product.soon;
+  fit(tag, (s) => `700 ${s}px ${body}`, 42, 500);
+  const w = x.measureText(tag).width + 66;
+  x.fillStyle = CREAM; x.beginPath(); x.roundRect(m - w / 2, 866, w, 76, 38); x.fill();
+  x.fillStyle = look.accent; x.fillText(tag, m, 919);
+
+  for (const b of [0, W]) {
+    x.fillStyle = CREAM; x.font = `128px ${disp}`; x.fillText("From pond", b, 270); x.fillText("to pop.", b, 392);
+    x.font = `500 36px ${body}`;
+    ["Makhana starts as a dark seed", "in a still pond. Add heat,", "wait, and it pops."].forEach((l, k) => x.fillText(l, b, 478 + k * 48));
+    x.font = `600 36px ${body}`; x.fillText(brand.domain, b, 912);
   }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   return t;
 }
 
-const cache = new Map<string, THREE.Texture>();
-export function label(face: "front" | "back", i: number) {
-  const k = face + i;
-  if (!cache.has(k)) cache.set(k, draw(face, i));
-  return cache.get(k)!;
+const cache = new Map<number, THREE.Texture>();
+export function label(i: number) {
+  if (!cache.has(i)) cache.set(i, draw(i));
+  return cache.get(i)!;
 }

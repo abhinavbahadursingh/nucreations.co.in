@@ -132,7 +132,7 @@ export function Experience() {
       offs.push(() => { el.removeEventListener("pointermove", on); el.removeEventListener("pointerleave", out); });
     });
 
-    // turn the pouch
+    // turn the container
     const turn = document.getElementById("turn")!;
     let px = 0, pt = 0;
     const deg = () => turn.setAttribute("aria-valuenow", String(((Math.round((S.yaw * 180) / Math.PI) % 360) + 360) % 360));

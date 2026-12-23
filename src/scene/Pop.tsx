@@ -7,7 +7,7 @@ import type { Quality } from "@/lib/store";
 import { clamp, lerp, outBack, outCubic, rm, rng, ss } from "@/lib/math";
 import { G, heroU, M, shardU } from "./assets";
 import { SEED } from "./world";
-import { pouchPose } from "./pouchPose";
+import { canPose } from "./canPose";
 
 export const POP_AT = 2.41;
 
@@ -43,7 +43,7 @@ export function Hero() {
 
     puff.current.visible = t > 2.28 || S.warm;
     const s = lerp(0.62, 1.13, outBack(open)) ;
-    const go = rm(t, 3.12, 3.36); // last one into the pouch
+    const go = rm(t, 3.12, 3.36); // last one into the container
     puff.current.scale.setScalar(lerp(t < 2.41 ? 0.62 : s, 0.3, ss(t, 2.86, 3.1)) * (1 - ss(go, 0.86, 1)) + 1e-4);
     puff.current.rotation.set(0.3 + (t - 2.4) * 1.1, (t - 2.4) * 3.2 + time * 0.1, 0.2);
     puff.current.position.set(0, ss(t, 2.86, 3.1) * 2.6 - go * go * 2.7, 0);
@@ -61,7 +61,7 @@ export function Hero() {
 
 type Bit = { v: number; dir: THREE.Vector3; R: number; s: number; d: number; ax: THREE.Vector3; sp: number; orbit: number };
 
-/** Hundreds of popped pieces: burst out of the hero, hang in the air, then spiral into the pouch. */
+/** Hundreds of popped pieces: burst out of the hero, hang in the air, then spiral into the container. */
 export function Burst({ q }: { q: Quality }) {
   const refs = useRef<(THREE.InstancedMesh | null)[]>([]);
   const per = Math.ceil(q.burst / 5);
@@ -81,7 +81,7 @@ export function Burst({ q }: { q: Quality }) {
     refs.current.forEach((x) => x && (x.visible = on));
     if (!on) return;
     const a0 = rm(t, 2.6, 2.92);
-    const mouth = pouchPose.mouth;
+    const mouth = canPose.mouth;
     const idx = [0, 0, 0, 0, 0];
     for (const b of bits) {
       const a = outCubic(clamp(a0 * 1.15 - b.d * 0.15));
@@ -98,7 +98,7 @@ export function Burst({ q }: { q: Quality }) {
         p.set(Math.cos(th) * r, y, Math.sin(th) * r);
         s *= 1 - ss(k, 0.95, 1);
       }
-      if (b.orbit >= 0) { // a few stay out and circle the pouch
+      if (b.orbit >= 0) { // a few stay out and circle the container
         const o = ss(t, 3.3, 3.5);
         if (o > 0 || k >= 1) {
           const th = (b.orbit / 14) * 6.283 + time * 0.16 + t * 1.2, rr = 1.95 + 0.4 * Math.sin(b.orbit * 2.4);

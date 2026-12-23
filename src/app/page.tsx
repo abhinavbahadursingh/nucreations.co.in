@@ -65,11 +65,11 @@ export default function Page() {
               <h2 className="h h-l">{product.title}</h2>
               <p className="lead mt-4 md:mt-6" data-rise>{product.body}</p>
               {flavours.length ? <FlavourPicker /> : (
-                <p className="lead mt-3 md:mt-5" data-rise><strong className="text-[#9c2350]">{product.soon}.</strong> {product.soonNote}</p>
+                <p className="lead mt-3 md:mt-5" data-rise><strong className="text-[#9c2350]">{product.soon}.</strong></p>
               )}
               {brand.whatsapp && <div className="mt-6 md:mt-8" data-rise><WhatsApp /></div>}
             </div>
-            <div className="zone inset-x-0 top-[9%] h-[50%] md:left-[48%] md:right-0 md:top-[8%] md:h-[84%]" id="turn" role="slider" tabIndex={0} aria-label="Turn the pouch. Use the left and right arrow keys." aria-valuemin={0} aria-valuemax={360} aria-valuenow={0} />
+            <div className="zone inset-x-0 top-[9%] h-[50%] md:left-[48%] md:right-0 md:top-[8%] md:h-[84%]" id="turn" role="slider" tabIndex={0} aria-label="Turn the container. Use the left and right arrow keys." aria-valuemin={0} aria-valuemax={360} aria-valuenow={0} />
             <p className="hint only-3d pointer-events-none absolute right-[clamp(1.35rem,5.5vw,6rem)] bottom-7 max-md:hidden">{product.drag}</p>
           </div>
         </section>

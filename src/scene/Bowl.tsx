@@ -14,7 +14,7 @@ import { BOWL_Y } from "./world";
 type R = typeof RapierNS;
 const STEP = 1 / 60;
 
-/** Real rigid bodies. Rapier is only downloaded once the visitor is well past the pouch. */
+/** Real rigid bodies. Rapier is only downloaded once the visitor is well past the container. */
 export function Bowl({ q }: { q: Quality }) {
   const root = useRef<THREE.Group>(null!);
   const refs = useRef<(THREE.InstancedMesh | null)[]>([]);
