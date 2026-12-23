@@ -91,3 +91,10 @@ html:not(.is-3d) .beat { position: relative; }
 .flav[aria-checked="true"] { border-color: currentColor; opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ---------- "scroll to dive in" ---------- */
+.dive-cue { display: inline-flex; align-items: center; gap: .7rem; min-height: 3.25rem; padding: .45rem 1.5rem .45rem .8rem; border-radius: 999px; background: var(--color-pond); color: var(--color-cream); font-weight: 700; font-size: 1.1rem; line-height: 1.1; white-space: nowrap; transition: background-color .25s; }
+.dive-cue:hover { background: var(--color-lotus); }
+.dive-cue svg { width: 2.2rem; height: 2.2rem; flex: none; animation: bob 1.5s ease-in-out infinite alternate; }
+@keyframes bob { from { transform: translateY(-3px) rotate(-8deg); } to { transform: translateY(4px) rotate(8deg); } }
+@media (prefers-reduced-motion: reduce) { .dive-cue svg { animation: none; } }

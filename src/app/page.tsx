@@ -22,7 +22,16 @@ export default function Page() {
               <p className="h hero-in text-[clamp(1.75rem,2.9vw,2.75rem)]">{hero.headline}</p>
             </div>
             <div className="hero-in mt-auto flex w-full flex-wrap items-center justify-between gap-4 md:mt-7"><WhatsApp /></div>
-            <p className="hint only-3d hero-in light-ink pointer-events-none absolute bottom-7 right-[clamp(1.35rem,5.5vw,6rem)] max-md:hidden">{hero.hint}</p>
+            <div className="hero-in absolute inset-x-0 bottom-6 flex justify-center md:bottom-8">
+              <a href="#dive" className="dive-cue">
+                <svg viewBox="-75 -75 150 150" aria-hidden="true">
+                  <path d="M-8-66C18-74 34-58 50-46 72-32 68-10 66 8 66 34 52 44 36 56 14 72-10 66-28 58-54 52-64 32-66 10-72-14-60-32-46-46-34-60-26-62-8-66Z" fill="#fbefd8" />
+                  <path d="M58 20C50 44 20 60-14 58 20 66 60 50 58 20ZM-40-30c10 8 22 8 34 2-8 12-28 12-34-2Z" fill="#e6c897" />
+                  <g fill="#8c4425"><ellipse cx="34" cy="-38" rx="14" ry="8" transform="rotate(38 34 -38)" /><circle cx="-30" cy="8" r="5" /><circle cx="8" cy="24" r="4" /><circle cx="-12" cy="38" r="4" /></g>
+                </svg>
+                {hero.hint}
+              </a>
+            </div>
           </div>
         </section>
 
