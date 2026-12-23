@@ -25,7 +25,7 @@ export default function Page() {
             </div>
             <div className="hero-in mt-auto flex w-full flex-wrap items-center justify-between gap-4 md:mt-7"><WhatsApp /></div>
             <div className="hero-in absolute inset-x-0 bottom-6 flex justify-center md:bottom-8">
-              <a href="#dive" className="dive-cue">
+              <a href="#dive" className="dive-cue" data-t="-2,-1,0.02,0.14">
                 <svg viewBox="-75 -75 150 150" aria-hidden="true">
                   <path d="M-8-66C18-74 34-58 50-46 72-32 68-10 66 8 66 34 52 44 36 56 14 72-10 66-28 58-54 52-64 32-66 10-72-14-60-32-46-46-34-60-26-62-8-66Z" fill="#fbefd8" />
                   <path d="M58 20C50 44 20 60-14 58 20 66 60 50 58 20ZM-40-30c10 8 22 8 34 2-8 12-28 12-34-2Z" fill="#e6c897" />
