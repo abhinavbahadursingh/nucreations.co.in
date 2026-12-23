@@ -77,7 +77,7 @@ export const copy = {
   },
   product: {
     title: "Meet our makhana.",
-    body: "Crunchy makhana, ready for your hand.",
+    body: "Crunchy makhana, ready for you.",
     soon: "Flavours coming soon",
     choose: "Pick a flavour",
     drag: "Drag the container to turn it",
